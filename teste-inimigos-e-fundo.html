@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Inimigos</title>
+<script src="animacao.js"></script>
+<script src="teclado.js"></script>
+<script src="nave.js"></script>
+<script src="tiro.js"></script>
+<script src="colisor.js"></script>
+<script src="ovni.js"></script>
+<script src="fundo.js"></script>
+
+</head>
+<body>
+    <canvas id="canvas_inimigos"></canvas>
+    <script>
+
+    var canvas = document.getElementById('canvas_inimigos');
+    var context = canvas.getContext('2d');
+
+ //ajuste de tela completo (possivel erro futuro, corrigir colocando esse codigo no topo)
+    function ajustarTela() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+    window.addEventListener('resize', ajustarTela);
+    ajustarTela();
+
+//carregar imagens
+
+var imgEspaco = new Image();
+imgEspaco.src = 'img/fundo-espaco.png';
+imgEspaco.onload = carregando;
+
+var imgEstrelas = new Image();
+imgEstrelas.src = 'img/fundo-estrelas.png';
+imgEstrelas.onload = carregando;
+
+var imgNuvens = new Image();
+imgNuvens.src = 'img/fundo-nuvens.png';
+imgNuvens.onload = carregando;
+
+var imgNave = new Image();
+imgNave.src = 'img/nave.png';
+imgNave.onload = carregando;
+
+var imgOvni = new Image();
+imgOvni.src = 'img/ovni.png';
+imgOvni.onload = carregando;
+
+//inicialização objetos
+
+
+var teclado = new Teclado(document);
+var animacao = new Animacao(context);
+
+var fundo1 = new Fundo(context, imgEspaco);
+fundo1.velocidade = 0.3;
+animacao.novoSprite(fundo1);
+
+var fundo2 = new Fundo(context, imgEstrelas);
+fundo2.velocidade = 0.7;
+animacao.novoSprite(fundo2);
+
+var fundo3 = new Fundo(context, imgNuvens);
+fundo3.velocidade = 0.9;
+animacao.novoSprite(fundo3);
+
+var nave = new Nave(context, teclado, imgNave);
+animacao.novoSprite(nave);
+
+var colisor = new Colisor();
+colisor.novoSprite(nave);
+
+teclado.disparou(ESPACO, function() {
+    nave.atirar();
+});
+
+//carregamento e inicialização
+var carregadas = 0;
+var total = 5;
+var intervaloOvni;
+
+function carregando() {
+    carregadas++;
+    if (carregadas == total) iniciar();
+}
+
+
+function iniciar() {
+    nave.x = canvas.width / 2 - nave.largura / 2;
+    nave.y = canvas.height - nave.altura;
+    nave.velocidade = 10;
+
+    animacao.ligar();
+
+
+    intervaloOvni = setInterval(novoOvni, 1500);
+}
+
+//minimizar e parar de gerar ovnis, para não cair varios de uma vez no retorno
+
+document.addEventListener("visibilitychange", function() {
+    if (document.hidden) {
+        clearInterval(intervaloOvni);
+    } else {
+        intervaloOvni = setInterval(novoOvni, 1500)
+    }
+})
+
+//criação dos inimigos
+function novoOvni() {
+    var ovni = new Ovni(context, imgOvni);
+
+
+    //velocidade minima: 5; maxima: 20
+    ovni.velocidade = 
+        Math.floor ( 5 + Math.random() * (20 - 5 + 1) );
+
+    //minimo: 0;
+    //maximo: largura do canvas - largura do ovni
+    ovni.x =
+        Math.floor(Math.random() * (canvas.width - ovni.largura + 1) );
+
+    //descontar altura
+    ovni.y = -ovni.altura;
+
+    animacao.novoSprite(ovni);
+    colisor.novoSprite(ovni);
+}
+
+    </script>
+
+<style>
+     body{
+        margin:0;
+        overflow:hidden;
+    }    
+</style>
+</body>
+</html>

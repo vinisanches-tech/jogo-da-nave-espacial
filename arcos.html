@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+   <canvas id="meu_canvas"></canvas>
+<script>
+// Canvas e contexto
+var canvas = document.getElementById('meu_canvas');
+var context = canvas.getContext('2d');
+
+// cores e espessura da linhas
+context.fillStyle = 'gray';
+context.strokeStyle = 'black';
+context.lineWidth = 2;
+//continua
+ </script>
+
+<script>
+//primeiro arco
+context.beginPath()
+context.arc(50, 50, 40, 90*Math.PI/180, 270*Math.PI/180,false);
+context.fill();
+context.stroke();
+
+//segundo arco
+context.beginPath()
+context.arc(150, 50, 40, 90*Math.PI/180, 270*Math.PI/180,true);
+context.fill();
+context.stroke();
+
+//circunferência completa
+context.beginPath()
+context.arc(250, 50, 40, 0, 2*Math.PI,false);
+context.fill();
+context.stroke();
+
+</script>
+</body>
+</html>

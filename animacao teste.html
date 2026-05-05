@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Primeiro teste: Bolinhas animação</title>
+        <script src="animacao.js"></script>
+        <script src="bola.js"></script>
+    </head>
+    <body>
+        <canvas id="canvas_animacao"> </canvas>
+ <script>
+var canvas = document.getElementById('canvas_animacao');
+var context = canvas.getContext('2d');
+
+// faz o canvas ocupar toda a tela
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', ajustarTela);
+ajustarTela();
+
+function ajustarTela() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+window.addEventListener('resize', ajustarTela);
+ajustarTela();
+
+</script>
+
+<script>
+// Aqui vai a inicialização do aplicativo
+
+// referencias para o canvas
+var canvas = document.getElementById('canvas_animacao');
+var context = canvas.getContext('2d');
+
+// criando alguns sprites
+
+var b1 = new Bola(context);
+b1.x = 200;
+b1.y = 400;
+b1.velocidadeX = 20;
+b1.velocidadeY = -10;
+b1.color = 'red';
+b1.raio = 200;
+
+
+var b2 = new Bola(context);
+b2.x = 200;
+b2.y = 100;
+b2.velocidadeX = 50;
+b2.velocidadeY = 60;
+b2.color = 'blue';
+b2.raio = 30;
+
+//criação do loop de animação
+var animacao = new Animacao(context);
+animacao.novoSprite(b1);
+animacao.novoSprite(b2);
+animacao.ligar();
+</script>
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+    }
+</style>
+
+    </body>
+</html>

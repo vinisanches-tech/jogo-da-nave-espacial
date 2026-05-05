@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <title>Fundo img rolando em Parallax</title>
+    <script src="animacao.js"></script>
+<script src="fundo.js"></script>
+</head>
+<body>
+    <canvas id="canvas_fundo"></canvas>
+<script>
+//carregar as imagens
+    var imgEspaco = new Image();
+    imgEspaco.src = 'img/fundo-espaco.png';
+
+    var imgEstrelas = new Image();
+    imgEstrelas.src = 'img/fundo-estrelas.png';
+
+    var imgNuvens = new Image();
+    imgNuvens.src = 'img/fundo-nuvens.png';
+
+
+//aguardar carregamento das imagens
+    var carregadas = 0;
+    var total = 3
+
+    imgEspaco.onload = carregando;
+    imgEstrelas.onload = carregando;
+    imgNuvens.onload = carregando;
+
+    function carregando() {
+        carregadas ++;
+        if (carregadas == total) iniciar();
+    }
+
+// cria os sprites e inclui no objeto animado
+
+    function iniciar() {
+        var canvas = document.getElementById('canvas_fundo');
+        var context = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+// transferir o context e a imagem para os 'objetos' Fundo
+        var fundoEspaco = new Fundo(context, imgEspaco);
+        var fundoEstrelas = new Fundo(context, imgEstrelas);
+        var fundoNuvens = new Fundo(context, imgNuvens);
+
+    fundoEspaco.velocidade = 0.3;
+    fundoEstrelas.velocidade = 0.7;
+    fundoNuvens.velocidade = 0.9;
+
+    var animacao = new Animacao(context);
+    animacao.novoSprite(fundoEspaco);
+    animacao.novoSprite(fundoEstrelas);
+    animacao.novoSprite(fundoNuvens);
+    animacao.ligar();
+
+    //ajuste de tela completo (possivel erro futuro, corrigir colocando esse codigo no topo)
+    function ajustarTela() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+window.addEventListener('resize', ajustarTela);
+ajustarTela();
+    }
+</script>
+
+<style>
+/* para configurar a borda do site, sem mostrar barra de scroll */
+    body{
+        margin:0;
+        overflow:hidden;
+    }
+</style>
+</body>
+</html>

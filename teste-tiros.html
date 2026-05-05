@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <title>Nave Espacial Controlavel</title>
+    <script src="animacao.js"></script>
+    <script src="teclado.js"></script>
+    <script src="nave.js"></script>
+    <script src="tiro.js"></script>
+</head>
+<body>
+    <canvas id="canvas_nave" width="500" height="500"></canvas>
+
+    <script>
+// movimentacao da nave por toda tela
+   
+    var canvas = document.getElementById('canvas_nave');
+    var context = canvas.getContext('2d');
+    
+//ajuste de tela completo
+    function ajustarTela() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+window.addEventListener('resize', ajustarTela);
+ajustarTela();
+
+//teclado e animacao
+    var teclado = new Teclado(document);
+    var animacao = new Animacao(context);
+
+//sprite da nave e img
+    var imgNave = new Image();
+    imgNave.src = 'img/nave.png';
+    var nave = new Nave(context, teclado, imgNave);
+    animacao.novoSprite(nave);
+
+    //nave atirar!
+    teclado.disparou(ESPACO, function() {
+        nave.atirar();
+    });
+
+//quando carregar img, iniciar animação
+    imgNave.onload = function() {
+
+//centralizar horizontal e vertical
+    nave.x = canvas.width / 2 - nave.largura / 2;
+    nave.y = canvas.height - nave.altura;
+    nave.velocidade = 5;
+    
+        animacao.ligar();
+    }
+</script>
+<style>
+/* para configurar a borda do site, sem mostrar barra de scroll */
+    body{
+        margin:0;
+        overflow:hidden;
+    }    
+
+</style>
+</body>
+</html>

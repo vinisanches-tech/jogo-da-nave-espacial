@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <title>Jogo de nave</title>
+        <script src="animacao.js"></script>
+        <script src="teclado.js"></script>
+        <script src="colisor.js"></script>
+        <script src="fundo.js"></script>
+        <script src="nave.js"></script>
+        <script src="ovni.js"></script>
+        <script src="tiro.js"></script>
+        <script src="spritesheet.js"></script>
+        <script src="explosao.js"></script>
+        <script src="painel.js"></script>
+
+    <style>
+        #link_jogar {
+            display: none;
+
+        /*cor e fundo */
+        color:'white';  
+        background: url(img/botaojogar.png);
+
+        /*fonte */
+        font-size: 20px;
+        font-family: arial;
+
+        /*posicao */
+        position: absolute;
+        transform: translate(-50%, -50%);
+        left: 50%;
+        top: 58%;
+
+        width: 52px;
+        height: 26px;
+        padding: 23px 10px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas_animacao"></canvas>
+    <a id="link_jogar" href="javascript: iniciarJogo()">Jogar</a>
+
+    <script>
+
+    var canvas = document.getElementById('canvas_animacao');
+    var context = canvas.getContext('2d');
+
+ //ajuste de tela completo (possivel erro futuro, corrigir colocando esse codigo no topo)
+    function ajustarTela() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+      // reposiciona a nave quando a tela for redimensionada
+    if (nave) {
+        nave.posicionar();
+    }
+}
+    window.addEventListener('resize', ajustarTela);
+    ajustarTela();
+
+//variaveis principais
+    var imagens, animacao, teclado, colisor, nave, criadorInimigos;
+
+    var totalImagens = 0, carregadas = 0;
+
+//carregar img
+    carregarImagens();
+
+    function carregarImagens() {
+        imagens = {
+            espaco: 'fundo-espaco.png',
+            estrelas: 'fundo-estrelas.png',
+            nuvens: 'fundo-nuvens.png',
+            nave: 'nave.png',
+            ovni: 'ovni.png',
+            explosao: 'explosao.png'
+        };
+
+//carregar todas imgs
+        for (var i in imagens) {
+            var img = new Image();
+            img.src = 'img/' + imagens[i];
+            img.onload = carregando;
+            totalImagens++;
+
+            //substituir o nome pela imagem
+            imagens[i] = img;
+        }
+    }
+
+//monitorar carregamento das imagens
+    function carregando(){
+        context.save();
+
+        //fundo menu
+        context.drawImage(imagens.espaco, 0, 0, canvas.width, canvas.height);
+        
+        carregadas++;
+        
+        //barra carregamento
+        var larguraBarra = 300;
+        var alturaBarra = 30;
+        var xBarra = canvas.width / 2 - larguraBarra / 2;
+        var yBarra = canvas.height / 2 - alturaBarra / 2;
+        
+        var tamanho = carregadas / totalImagens * larguraBarra;
+
+        context.fillStyle = 'blue';
+        context.fillRect(xBarra, yBarra, tamanho, alturaBarra);
+
+        //texto 'carregando'
+
+        context.fillStyle = 'white';
+        context.strokeStyle = 'black';
+        context.font = '50px arial';
+        context.textAlign = 'center';
+        context.fillText("Carregando...", canvas.width / 2, yBarra - 30);
+        context.strokeText("Carregando...", canvas.width / 2, yBarra - 30);
+
+              context.restore();
+
+        if (carregadas == totalImagens) {
+            iniciarObjetos();
+            mostrarLinkJogar();
+        }
+    }
+
+//iniciar objetos do jogo
+    function iniciarObjetos(){ 
+        animacao = new Animacao(context);
+        teclado = new Teclado(document);
+        colisor = new Colisor();
+        espaco = new Fundo(context, imagens.espaco);
+        estrelas = new Fundo(context, imagens.estrelas);
+        nuvens = new Fundo(context, imagens.nuvens);
+        nave = new Nave(context, teclado, imagens.nave, imagens.explosao);
+        painel = new Painel( context, nave);
+
+
+        //ligação dos objetos
+        animacao.novoSprite(espaco);
+        animacao.novoSprite(estrelas);
+        animacao.novoSprite(nuvens);
+        animacao.novoSprite(painel);
+        animacao.novoSprite(nave);
+
+        colisor.novoSprite(nave);
+        animacao.novoProcessamento(colisor);
+
+        configuracoesIniciais();
+    }
+
+//configura velocidade do fundo, posicao da nave, disparo
+
+    function configuracoesIniciais() {
+        //fundo
+        espaco.velocidade = 90;
+        estrelas.velocidade = 10;
+        nuvens.velocidade = 90;
+
+        //nave
+        nave.posicionar();
+        nave.velocidade = 800;
+
+        teclado.disparou(ESPACO, function(){
+            nave.atirar();
+        });
+
+        criacaoInimigos(); 
+
+        //pontuacao
+        colisor.aoColidir = function(o1, o2) {
+            //tiro com Ovni
+            if ( (o1 instanceof Tiro && o2 instanceof Ovni) || (o1 instanceof Ovni && o2 instanceof Tiro) )
+        {
+            //identifica Ovni da colisao
+            var ovniAtingido = (o1 instanceof Ovni) ? o1 : o2;
+
+            //evitar pontuar por tiro acertado (2 tiros = 10, 1 tiro = 5)
+
+            if (! ovniAtingido.pontuado) {
+                painel.pontuacao += 5;
+                ovniAtingido.pontuado = true;
+                }
+            };
+    }
+         //gamer over
+        nave.acabaramVidas = function() {
+            animacao.desligar();
+            gameOver();
+        }
+
+    }
+    function gameOver() {
+
+        removerInimigos();
+        
+        //fundo
+        context.drawImage(imagens.espaco, 0, 0, canvas.width, canvas.height);
+
+        //texto game over
+
+        context.save();
+        context.fillStyle = 'white';
+        context.strokeStyle = 'black';
+        context.font = '70px sans-serif';
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText("GAME OVER", canvas.width / 2, canvas.height / 2);
+        context.strokeText("GAME OVER", canvas.width / 2, canvas.height / 2);
+        context.restore();
+
+        mostrarLinkJogar();
+
+        //restaurar condições da nave
+        nave.vidasExtras = 3;
+        nave.posicionar();
+        animacao.novoSprite(nave);
+        colisor.novoSprite(nave);
+        
+    }
+    function removerInimigos(){
+    for (var i in animacao.sprites){
+        if (animacao.sprites[i] instanceof Ovni)
+        animacao.excluirSprite(animacao.sprites[i]);
+        }
+    }
+    
+    //remover inimigos quando game oevr
+    for (var j = colisor.sprites.length - 1; j >= 0; j--) {
+        colisor.excluirSprite(colisor.sprites[j]);
+    }
+    animacao.processarExclusoes();
+    colisor.processarExclusoes();
+
+//adicionar os inimigos e atualiza-los
+    function criacaoInimigos(){
+            var criador = {
+                ultimoOvni: new Date().getTime(),
+
+            processar: function(){
+                var agora = new Date().getTime();
+                var decorrido = agora - this.ultimoOvni
+
+                if (decorrido > 1500) {
+                    novoOvni();
+                    this.ultimoOvni = agora;
+                }
+            }
+        };
+
+        animacao.novoProcessamento(criador);
+    }
+
+    function novoOvni(){
+        var imgOvni = imagens.ovni;
+        var ovni = new Ovni(context, imgOvni, imagens.explosao);
+
+        // minimo 5, maximo 20
+        ovni.velocidade = 
+            Math.floor (300 + Math.random() * (1000 - 5 + 1) );
+
+        //minimo 0, maximo largura canvas - ovni
+        ovni.x = 
+            Math.floor(Math.random() * (canvas.width - ovni.largura + 1));
+
+        //descontar altura
+        ovni.y = -ovni.altura;
+
+        animacao.novoSprite(ovni);
+        colisor.novoSprite(ovni);
+    }
+    function mostrarLinkJogar(){
+        document.getElementById('link_jogar').style.display = 'block';
+    }
+
+    function iniciarJogo(){
+        document.getElementById('link_jogar').style.display = 'none'
+        animacao.ligar();
+        painel.pontuacao = 0;
+    }
+    </script>
+
+    <style>
+     body{
+        margin:0;
+        overflow:hidden;
+    }    
+</style>
+</body>
+</html>
